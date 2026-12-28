@@ -5,9 +5,19 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SECRET_FILE = path.join(__dirname, 'data', '.jwt_secret');
+const IS_VERCEL = Boolean(process.env.VERCEL);
 
 function loadJwtSecret() {
   if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+
+  // Vercel serverless filesystem is read-only; derive a stable fallback secret.
+  if (IS_VERCEL) {
+    return crypto
+      .createHash('sha256')
+      .update(process.env.VERCEL_PROJECT_ID || 'shoplaunch-vercel-jwt-secret-v1')
+      .digest('hex');
+  }
+
   fs.mkdirSync(path.dirname(SECRET_FILE), { recursive: true });
   if (fs.existsSync(SECRET_FILE)) {
     const existing = fs.readFileSync(SECRET_FILE, 'utf8').trim();

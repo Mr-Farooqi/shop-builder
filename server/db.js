@@ -6,7 +6,8 @@ import { hashPassword } from './auth.js';
 import { getTemplateById } from './templates.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_DIR = path.join(__dirname, 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DB_DIR = IS_VERCEL ? '/tmp/shoplaunch' : path.join(__dirname, 'data');
 const DB_FILE = path.join(DB_DIR, 'db.json');
 
 export function makeId(prefix = 'id') {
