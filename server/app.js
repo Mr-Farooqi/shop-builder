@@ -209,6 +209,52 @@ app.get('/api/public/shops/:slug', (req, res) => {
   });
 });
 
+app.get('/api/public/shops/:slug/manifest.json', (req, res) => {
+  const db = loadDb();
+  const slug = slugify(req.params.slug);
+  const shop = db.shops.find((s) => s.slug === slug);
+  if (!shop) {
+    return res.status(404).json({ error: 'Shop not found.' });
+  }
+  const tplThemes = {
+    'bharat-basket': { theme: '#16A34A', bg: '#F8FAF7' },
+    'modern-mart': { theme: '#059669', bg: '#f6f9f7' },
+    'luxe-boutique': { theme: '#1c1917', bg: '#faf7f2' },
+    'cyber-tech': { theme: '#06b6d4', bg: '#070b14' },
+  };
+  const colors = tplThemes[shop.activeTemplate] || tplThemes['bharat-basket'];
+  const shortName = shop.name.length > 14 ? shop.name.slice(0, 14).trim() : shop.name;
+
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.json({
+    id: `/shop/${shop.slug}`,
+    name: shop.name,
+    short_name: shortName,
+    description: shop.tagline || `Shop online at ${shop.name}`,
+    start_url: `/shop/${shop.slug}`,
+    scope: '/',
+    display: 'standalone',
+    orientation: 'portrait-primary',
+    background_color: colors.bg,
+    theme_color: colors.theme,
+    icons: [
+      {
+        src: '/icons/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'any maskable',
+      },
+      {
+        src: '/icons/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any maskable',
+      },
+    ],
+  });
+});
+
 app.get('/api/public/shops/:slug/qr', async (req, res) => {
   try {
     const db = loadDb();

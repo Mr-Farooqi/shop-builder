@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Store, Clock, AlertCircle } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import TemplateRenderer from '../templates/TemplateRenderer';
+import InstallAppButton from '../components/InstallAppButton';
 
 export default function LiveShopPage() {
   const { slug } = useParams();
@@ -84,11 +85,14 @@ export default function LiveShopPage() {
   }
 
   return (
-    <TemplateRenderer
-      templateId={state.data.shop.activeTemplate}
-      shop={state.data.shop}
-      categories={state.data.categories}
-      products={state.data.products}
-    />
+    <>
+      <TemplateRenderer
+        templateId={state.data.shop.activeTemplate}
+        shop={state.data.shop}
+        categories={state.data.categories}
+        products={state.data.products}
+      />
+      <InstallAppButton shop={state.data.shop} />
+    </>
   );
 }
