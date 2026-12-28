@@ -16,6 +16,7 @@ import {
   buildWhatsAppOrderUrl,
   getDiscountPercent,
   SafeProductImage,
+  ShopLogoBadge,
   useStoreCart,
 } from './StorefrontShared';
 
@@ -64,8 +65,8 @@ export default function CyberTechTemplate({ shop, categories = [], products = []
       <header className="sticky top-0 z-30 bg-[#070b14]/90 backdrop-blur-xl border-b border-slate-800/80">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 flex items-center justify-center shrink-0">
-              <Zap className="w-5 h-5 fill-current" />
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 flex items-center justify-center shrink-0 overflow-hidden">
+              <ShopLogoBadge shop={shop} fallback={<Zap className="w-5 h-5 fill-current" />} />
             </div>
             <div className="min-w-0">
               <h1 className="font-display font-bold text-base sm:text-lg tracking-tight truncate">

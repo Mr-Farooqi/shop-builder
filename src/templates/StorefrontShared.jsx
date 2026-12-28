@@ -120,3 +120,24 @@ export function SafeProductImage({ src, alt, className = '', dark = false }) {
     />
   );
 }
+
+export function ShopLogoBadge({ shop, className = '', fallback = null }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [shop?.logo]);
+
+  if (!shop?.logo || failed) {
+    return fallback;
+  }
+
+  return (
+    <img
+      src={shop.logo}
+      alt={shop?.name || 'Shop Logo'}
+      onError={() => setFailed(true)}
+      className={`w-full h-full object-cover ${className}`}
+    />
+  );
+}

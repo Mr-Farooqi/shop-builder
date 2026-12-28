@@ -18,6 +18,7 @@ import {
   buildWhatsAppOrderUrl,
   getDiscountPercent,
   SafeProductImage,
+  ShopLogoBadge,
   useStoreCart,
 } from './StorefrontShared';
 
@@ -71,8 +72,8 @@ export default function ModernMartTemplate({ shop, categories = [], products = [
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <Store className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+              <ShopLogoBadge shop={shop} fallback={<Store className="w-5 h-5" />} />
             </div>
             <div className="min-w-0">
               <h1 className="font-bold text-base sm:text-lg leading-tight truncate text-slate-900">

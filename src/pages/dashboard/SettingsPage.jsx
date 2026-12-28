@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Save, Loader2, Globe, CheckCircle2, XCircle } from 'lucide-react';
+import { Save, Loader2, Globe, CheckCircle2, XCircle, Upload, Trash2, Store } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { apiRequest, slugifyClient } from '../../lib/api';
+import { apiRequest, slugifyClient, uploadImageFile } from '../../lib/api';
 
 export default function SettingsPage() {
   const { shop, updateLocalShop } = useAuth();
@@ -17,10 +17,12 @@ export default function SettingsPage() {
     address: '',
     city: '',
     currency: '₹',
+    logo: '',
     isPublished: false,
   });
   const [slugStatus, setSlugStatus] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   useEffect(() => {
     if (shop) {
@@ -33,10 +35,27 @@ export default function SettingsPage() {
         address: shop.address || '',
         city: shop.city || '',
         currency: shop.currency || '₹',
+        logo: shop.logo || '',
         isPublished: Boolean(shop.isPublished),
       });
     }
   }, [shop]);
+
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingLogo(true);
+    try {
+      const url = await uploadImageFile(file);
+      setForm((prev) => ({ ...prev, logo: url }));
+      toast('Logo uploaded! Click "Save Settings" to apply everywhere.');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = '';
+    }
+  };
 
   useEffect(() => {
     const clean = slugifyClient(form.slug);
@@ -86,6 +105,69 @@ export default function SettingsPage() {
         onSubmit={handleSubmit}
         className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5"
       >
+        {/* Shop Logo / Installed App Icon */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
+          <label className="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-3">
+            Shop Logo & App Icon
+          </label>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="w-20 h-20 rounded-2xl bg-white border border-emerald-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+              {form.logo ? (
+                <img
+                  src={form.logo}
+                  alt={form.name || 'Shop Logo'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Store className="w-8 h-8 text-emerald-600/60" />
+              )}
+            </div>
+
+            <div className="flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition shadow-sm">
+                  {uploadingLogo ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  {uploadingLogo ? 'Uploading...' : 'Upload Logo Icon'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
+                </label>
+
+                {form.logo && (
+                  <button
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, logo: '' }))}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Remove
+                  </button>
+                )}
+              </div>
+
+              <input
+                type="text"
+                value={form.logo}
+                onChange={(e) => setForm({ ...form, logo: e.target.value })}
+                placeholder="Or paste logo image URL (https://...)"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none text-xs"
+              />
+              <p className="text-[11px] text-emerald-800/80">
+                Appears in your <strong>website header</strong>, browser tab, and as the{' '}
+                <strong>installed app icon</strong> when customers tap Add to Home Screen (square
+                PNG/JPG works best).
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">Shop Name *</label>

@@ -42,8 +42,12 @@ export default function DashboardLayout() {
     <div className="flex flex-col h-full">
       <div className="p-5 border-b border-slate-100 flex items-center justify-between">
         <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <Store className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+            {shop?.logo ? (
+              <img src={shop.logo} alt={shop?.name} className="w-full h-full object-cover" />
+            ) : (
+              <Store className="w-5 h-5" />
+            )}
           </div>
           <div className="min-w-0">
             <p className="font-display font-bold text-sm text-slate-900 truncate">

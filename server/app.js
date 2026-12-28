@@ -201,12 +201,72 @@ app.get('/api/public/shops/:slug', (req, res) => {
       address: shop.address,
       city: shop.city,
       currency: shop.currency || '₹',
+      logo: shop.logo || '',
+      updatedAt: shop.updatedAt || shop.createdAt || '',
       activeTemplate: shop.activeTemplate,
       isPublished: shop.isPublished,
     },
     categories,
     products,
   });
+});
+
+function resolveShopLogoInfo(shop) {
+  const logo = String(shop?.logo || '').trim();
+  if (!logo) return null;
+  if (logo.startsWith('data:image/')) {
+    const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s.exec(logo);
+    if (!match) return null;
+    return { kind: 'data', mime: match[1], buffer: Buffer.from(match[2], 'base64') };
+  }
+  if (logo.startsWith('/uploads/')) {
+    const safeName = path.basename(logo);
+    const fullPath = path.join(UPLOADS_DIR, safeName);
+    if (!fs.existsSync(fullPath)) return null;
+    const ext = path.extname(safeName).toLowerCase();
+    const mime =
+      ext === '.jpg' || ext === '.jpeg'
+        ? 'image/jpeg'
+        : ext === '.webp'
+          ? 'image/webp'
+          : ext === '.gif'
+            ? 'image/gif'
+            : 'image/png';
+    return { kind: 'file', mime, fullPath };
+  }
+  if (/^https?:\/\//i.test(logo)) {
+    const cleanUrl = logo.split('?')[0].toLowerCase();
+    const mime = cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg')
+      ? 'image/jpeg'
+      : cleanUrl.endsWith('.webp')
+        ? 'image/webp'
+        : 'image/png';
+    return { kind: 'external', mime, url: logo };
+  }
+  return null;
+}
+
+app.get('/api/public/shops/:slug/icon', (req, res) => {
+  const db = loadDb();
+  const slug = slugify(req.params.slug);
+  const shop = db.shops.find((s) => s.slug === slug);
+  if (!shop) return res.status(404).json({ error: 'Shop not found.' });
+
+  const info = resolveShopLogoInfo(shop);
+  if (!info) {
+    return res.redirect(302, '/icons/icon-512.png');
+  }
+  if (info.kind === 'data') {
+    res.setHeader('Content-Type', info.mime);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.send(info.buffer);
+  }
+  if (info.kind === 'file') {
+    res.setHeader('Content-Type', info.mime);
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.sendFile(info.fullPath);
+  }
+  return res.redirect(302, info.url);
 });
 
 app.get('/api/public/shops/:slug/manifest.json', (req, res) => {
@@ -225,6 +285,38 @@ app.get('/api/public/shops/:slug/manifest.json', (req, res) => {
   const colors = tplThemes[shop.activeTemplate] || tplThemes['bharat-basket'];
   const shortName = shop.name.length > 14 ? shop.name.slice(0, 14).trim() : shop.name;
 
+  const logoInfo = resolveShopLogoInfo(shop);
+  const version = encodeURIComponent(shop.updatedAt || '1');
+  const icons = logoInfo
+    ? [
+        {
+          src: `/api/public/shops/${shop.slug}/icon?v=${version}`,
+          sizes: '192x192',
+          type: logoInfo.mime,
+          purpose: 'any maskable',
+        },
+        {
+          src: `/api/public/shops/${shop.slug}/icon?v=${version}`,
+          sizes: '512x512',
+          type: logoInfo.mime,
+          purpose: 'any maskable',
+        },
+      ]
+    : [
+        {
+          src: '/icons/icon-192.png',
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any maskable',
+        },
+        {
+          src: '/icons/icon-512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any maskable',
+        },
+      ];
+
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
   res.json({
@@ -238,20 +330,7 @@ app.get('/api/public/shops/:slug/manifest.json', (req, res) => {
     orientation: 'portrait-primary',
     background_color: colors.bg,
     theme_color: colors.theme,
-    icons: [
-      {
-        src: '/icons/icon-192.png',
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'any maskable',
-      },
-      {
-        src: '/icons/icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any maskable',
-      },
-    ],
+    icons,
   });
 });
 
@@ -327,6 +406,7 @@ app.post('/api/auth/register', (req, res) => {
     address: String(address || '').trim(),
     city: String(city || '').trim(),
     currency: '₹',
+    logo: '',
     activeTemplate: null,
     isPublished: false,
     launchedAt: null,
@@ -407,7 +487,7 @@ app.put('/api/shop', requireAuth, (req, res) => {
   const shop = db.shops.find((s) => s.id === req.shopId);
   if (!shop) return res.status(404).json({ error: 'Shop not found.' });
 
-  const { name, slug, tagline, description, phone, address, city, currency, isPublished } =
+  const { name, slug, tagline, description, phone, address, city, currency, logo, isPublished } =
     req.body || {};
 
   if (typeof name === 'string' && name.trim()) shop.name = name.trim();
@@ -417,6 +497,7 @@ app.put('/api/shop', requireAuth, (req, res) => {
   if (typeof address === 'string') shop.address = address.trim();
   if (typeof city === 'string') shop.city = city.trim();
   if (typeof currency === 'string' && currency.trim()) shop.currency = currency.trim().slice(0, 4);
+  if (typeof logo === 'string') shop.logo = logo.trim();
 
   if (typeof slug === 'string' && slug.trim()) {
     const nextSlug = slugify(slug);

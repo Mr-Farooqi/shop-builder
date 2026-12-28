@@ -16,6 +16,7 @@ import {
   buildWhatsAppOrderUrl,
   getDiscountPercent,
   SafeProductImage,
+  ShopLogoBadge,
   useStoreCart,
 } from './StorefrontShared';
 
@@ -78,9 +79,16 @@ export default function LuxeBoutiqueTemplate({ shop, categories = [], products =
             <span className="hidden sm:inline">Search</span>
           </button>
 
-          <h1 className="font-serif text-xl sm:text-3xl font-semibold tracking-tight text-stone-900 text-center truncate">
-            {shop?.name || 'Velvet Atelier'}
-          </h1>
+          <div className="flex items-center justify-center gap-2.5 min-w-0">
+            {shop?.logo && (
+              <div className="w-8 h-8 rounded-full overflow-hidden border border-stone-300 shrink-0 bg-white">
+                <ShopLogoBadge shop={shop} />
+              </div>
+            )}
+            <h1 className="font-serif text-xl sm:text-3xl font-semibold tracking-tight text-stone-900 text-center truncate">
+              {shop?.name || 'Velvet Atelier'}
+            </h1>
+          </div>
 
           <button
             onClick={() => setCartOpen(true)}

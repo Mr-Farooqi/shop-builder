@@ -38,6 +38,7 @@ import {
   buildWhatsAppOrderUrl,
   getDiscountPercent,
   SafeProductImage,
+  ShopLogoBadge,
   useStoreCart,
 } from './StorefrontShared';
 
@@ -319,8 +320,11 @@ export default function BharatBasketTemplate({
               onClick={handleGoHome}
               className="flex items-center gap-2 select-none text-left min-w-0"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#06371B] text-white flex items-center justify-center shadow-sm shrink-0">
-                <ShoppingBasket className="w-4 h-4 text-[#D9F99D]" />
+              <div className="w-8 h-8 rounded-xl bg-[#06371B] text-white flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+                <ShopLogoBadge
+                  shop={shop}
+                  fallback={<ShoppingBasket className="w-4 h-4 text-[#D9F99D]" />}
+                />
               </div>
               <span className="text-[19px] sm:text-[22px] font-black italic tracking-tight leading-none truncate">
                 <span className="text-[#0B4619]">{wordmark.first}</span>

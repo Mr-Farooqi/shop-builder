@@ -26,15 +26,39 @@ export default function InstallAppButton({ shop }) {
   const [installed, setInstalled] = useState(() => isStandaloneMode());
   const [dismissed, setDismissed] = useState(false);
 
-  // Dynamically swap manifest & theme-color to this specific shop
+  // Dynamically swap manifest, theme-color, favicon & apple-touch-icon to this specific shop
   useEffect(() => {
     if (!shop?.slug) return;
     const manifestLink =
       document.getElementById('app-manifest') || document.querySelector('link[rel="manifest"]');
     const prevHref = manifestLink?.getAttribute('href') || '/manifest.webmanifest';
     if (manifestLink) {
-      manifestLink.setAttribute('href', `/api/public/shops/${encodeURIComponent(shop.slug)}/manifest.json`);
+      const version = encodeURIComponent(shop.updatedAt || shop.logo?.slice?.(-12) || '1');
+      manifestLink.setAttribute(
+        'href',
+        `/api/public/shops/${encodeURIComponent(shop.slug)}/manifest.json?v=${version}`
+      );
     }
+
+    const iconUrl = shop.logo
+      ? `/api/public/shops/${encodeURIComponent(shop.slug)}/icon?v=${encodeURIComponent(
+          shop.updatedAt || '1'
+        )}`
+      : '/icons/apple-touch-icon.png';
+
+    let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+    const prevAppleHref = appleIcon?.getAttribute('href') || '/icons/apple-touch-icon.png';
+    if (appleIcon) appleIcon.setAttribute('href', iconUrl);
+
+    let favicon = document.querySelector('link[rel="icon"]');
+    const createdFavicon = !favicon;
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.setAttribute('rel', 'icon');
+      document.head.appendChild(favicon);
+    }
+    const prevFaviconHref = favicon.getAttribute('href');
+    favicon.setAttribute('href', shop.logo ? iconUrl : '/icons/icon-192.png');
 
     const themeColor = THEME_COLORS[shop.activeTemplate] || '#16A34A';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -45,10 +69,13 @@ export default function InstallAppButton({ shop }) {
 
     return () => {
       if (manifestLink) manifestLink.setAttribute('href', prevHref);
+      if (appleIcon) appleIcon.setAttribute('href', prevAppleHref);
+      if (createdFavicon) favicon.remove();
+      else if (prevFaviconHref) favicon.setAttribute('href', prevFaviconHref);
       if (metaTheme) metaTheme.setAttribute('content', '#16A34A');
       if (metaTitle) metaTitle.setAttribute('content', 'ShopLaunch');
     };
-  }, [shop?.slug, shop?.name, shop?.activeTemplate]);
+  }, [shop?.slug, shop?.name, shop?.activeTemplate, shop?.logo, shop?.updatedAt]);
 
   useEffect(() => {
     const onAvailable = () => setDeferredPrompt(window.__shopInstallPrompt || null);
