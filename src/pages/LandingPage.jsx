@@ -15,6 +15,46 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api';
 
 function TemplateVisual({ template }) {
+  if (template.id === 'bharat-basket') {
+    return (
+      <div
+        className="h-44 border-b border-[#06371B]/10 p-3.5 flex flex-col justify-between overflow-hidden"
+        style={{ background: 'linear-gradient(180deg, #E3F9E7 0%, #EFFCF2 58%, #F8FAF7 100%)' }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="font-black italic text-sm tracking-tight leading-none">
+            <span className="text-[#0B4619]">Bharat</span>
+            <span className="text-[#F97316]">Basket</span>
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-[#D9F99D] text-[#06371B] text-[9px] font-black">
+            ⚡ 10–30 min
+          </span>
+        </div>
+        <div
+          className="rounded-xl p-2.5 flex items-center justify-between gap-2 text-white shadow-sm"
+          style={{ background: 'linear-gradient(125deg, #063B1A, #18863C)' }}
+        >
+          <div>
+            <p className="text-[8px] uppercase tracking-wider text-[#D9F99D] font-black">
+              Daily Essentials
+            </p>
+            <p className="font-black text-xs leading-tight mt-0.5">Fresh Groceries Fast</p>
+          </div>
+          <div className="w-12 h-12 rounded-lg bg-white p-1 shrink-0 overflow-hidden">
+            <img
+              src={template.previewImage}
+              alt={template.name}
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+        <div className="flex items-center justify-between bg-gradient-to-r from-[#06371B] to-[#0E5E2F] rounded-full px-3 py-1 text-[9px] font-extrabold text-white">
+          <span>View cart</span>
+          <span className="text-[#D9F99D]">2 items →</span>
+        </div>
+      </div>
+    );
+  }
   if (template.id === 'luxe-boutique') {
     return (
       <div className="h-44 bg-[#faf7f2] border-b border-stone-200 p-4 flex flex-col justify-between overflow-hidden">
@@ -171,8 +211,9 @@ export default function LandingPage() {
             <span className="text-emerald-600">Share your Link & QR.</span>
           </h1>
           <p className="mt-5 text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Shop owners create a seller account, preview 3 ready-made storefront webapps, enable
-            their favorite with one click, and manage categories & products from one clean dashboard.
+            Shop owners create a seller account, preview {templates.length || 4} ready-made storefront webapps
+            (including the <strong>BharatBasket</strong> customer app design), enable their favorite
+            with one click, and manage categories & products from one clean dashboard.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -263,7 +304,7 @@ export default function LandingPage() {
                 Storefront Demos
               </p>
               <h2 className="font-display text-3xl font-bold mt-2">
-                Pick from 3 ready-to-launch webapps
+                Pick from {templates.length || 4} ready-to-launch webapps
               </h2>
             </div>
             <Link
@@ -274,7 +315,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {templates.map((tpl) => (
               <div
                 key={tpl.id}

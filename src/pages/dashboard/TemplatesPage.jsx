@@ -17,6 +17,59 @@ import { apiRequest } from '../../lib/api';
 import TemplateRenderer from '../../templates/TemplateRenderer';
 
 function DemoThumb({ template }) {
+  if (template.id === 'bharat-basket') {
+    return (
+      <div
+        className="h-48 border-b border-[#06371B]/10 p-3.5 flex flex-col justify-between overflow-hidden"
+        style={{ background: 'linear-gradient(180deg, #E3F9E7 0%, #EFFCF2 58%, #F8FAF7 100%)' }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="font-black italic text-sm tracking-tight leading-none">
+            <span className="text-[#0B4619]">Bharat</span>
+            <span className="text-[#F97316]">Basket</span>
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-[#D9F99D] text-[#06371B] text-[9px] font-black">
+            ⚡ 10–30 min
+          </span>
+        </div>
+        <div
+          className="rounded-xl p-2.5 flex items-center justify-between gap-2 text-white shadow-sm"
+          style={{ background: 'linear-gradient(125deg, #063B1A, #18863C)' }}
+        >
+          <div>
+            <p className="text-[8.5px] uppercase tracking-wider text-[#D9F99D] font-black">
+              Daily Essentials
+            </p>
+            <p className="font-black text-xs leading-tight mt-0.5">Fresh Groceries Fast</p>
+            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-white text-[#06371B] text-[8.5px] font-black">
+              Shop Now →
+            </span>
+          </div>
+          <div className="w-14 h-14 rounded-lg bg-white p-1 shrink-0 overflow-hidden shadow">
+            <img
+              src={template.previewImage}
+              alt={template.name}
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {['🥦', '🥛', '🍪', '⊞'].map((em, idx) => (
+            <div
+              key={idx}
+              className={`rounded-lg py-1 text-center text-xs border ${
+                idx === 3
+                  ? 'bg-[#E9F9EC] border-[#16A34A]/30 text-[#16A34A] font-black'
+                  : 'bg-white border-[#06371B]/10'
+              }`}
+            >
+              {em}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
   if (template.id === 'luxe-boutique') {
     return (
       <div className="h-48 bg-[#faf7f2] border-b border-stone-200 p-4 flex flex-col justify-between overflow-hidden">
@@ -198,12 +251,12 @@ export default function TemplatesPage() {
           Choose Your Website Demo
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Preview all 3 webapp designs below. Click <strong>Enable & Launch</strong> on the one you
+          Preview all {templates.length} webapp designs below. Click <strong>Enable & Launch</strong> on the one you
           like — your shop link & QR code will immediately show that design.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6">
+      <div className="grid md:grid-cols-2 gap-6">
         {templates.map((tpl) => {
           const isActive = shop?.activeTemplate === tpl.id;
           return (

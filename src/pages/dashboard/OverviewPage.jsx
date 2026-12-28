@@ -21,6 +21,7 @@ import { downloadQrPng } from '../../lib/qr';
 import QrCodePreview from '../../components/QrCodePreview';
 
 const TEMPLATE_LABELS = {
+  'bharat-basket': 'BharatBasket',
   'modern-mart': 'FreshCart Mart',
   'luxe-boutique': 'Velvet Atelier',
   'cyber-tech': 'VoltGrid Gear',
